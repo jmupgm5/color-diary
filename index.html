@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ふわふわ色日記</title>
+<script src="https://cdn.jsdelivr.net/npm/iro@5.5.3/dist/iro.min.js"></script>
+<style>
+body {
+  font-family: sans-serif;
+  margin:0; padding:20px;
+  min-height:100vh;
+  background: linear-gradient(270deg,#ff6b6b80,#ffd93d80,#6bcb7780,#4d96ff80,#a55eea80);
+  background-size:200% 200%;
+  animation: gradientShift 120s ease infinite;
+}
+@keyframes gradientShift {
+  0%{background-position:0% 0%;}
+  25%{background-position:100% 0%;}
+  50%{background-position:100% 100%;}
+  75%{background-position:0% 100%;}
+  100%{background-position:0% 0%;}
+}
+h1,h2{text-align:center;color:#333;}
+#colorWheelContainer{width:250px;height:250px;margin:20px auto;}
+#note{width:100%;max-width:300px;height:50px;margin-bottom:10px;padding:5px;border-radius:5px;border:1px solid #ccc; display:block; margin-left:auto; margin-right:auto;}
+button{padding:8px 16px;font-size:16px;margin-bottom:20px;display:block;cursor:pointer; margin-left:auto; margin-right:auto;}
+#entries{width:100%;max-width:400px;margin:0 auto;}
+.entry{display:flex;align-items:center;margin-bottom:5px;background:rgba(255,255,255,0.8);border-radius:5px;padding:5px;}
+.color-dot{width:20px;height:20px;border-radius:50%;margin-right:10px;}
+</style>
+</head>
+<body>
+<h1>🎨 ふわふわ色日記</h1>
+
+<!-- 色ホイール -->
+<div id="colorWheelContainer"></div>
+
+<!-- 一言入力 -->
+<textarea id="note" placeholder="今日の一言（任意）"></textarea>
+
+<!-- 保存ボタン -->
+<button id="saveBtn">保存</button>
+
+<h2>過去の日記</h2>
+<div id="entries"></div>
+
+<script>
+// iro.jsで色ホイール生成
+const colorWheel = new iro.ColorPicker("#colorWheelContainer", {
+  width: 250,
+  color: "#ff0000",
+  borderWidth: 1,
+  borderColor: "#fff"
+});
+
+// DOM取得
+const saveBtn = document.getElementById("saveBtn");
+const noteInput = document.getElementById("note");
+const entriesDiv = document.getElementById("entries");
+
+// 保存処理
+saveBtn.addEventListener("click", () => {
+  const color = colorWheel.color.hexString;
+  const note = noteInput.value.trim();
+  const date = new Date().toISOString().slice(0,10);
+
+  const entry = { date, color, note };
+  let entries = JSON.parse(localStorage.getItem("colorDiary") || "[]");
+
+  const idx = entries.findIndex(e => e.date === date);
+  if(idx >= 0){
+    entries[idx] = entry;
+  } else {
+    entries.unshift(entry);
+  }
+
+  localStorage.setItem("colorDiary", JSON.stringify(entries));
+  noteInput.value = "";
+  renderEntries();
+});
+
+// 過去の日記を表示
+function renderEntries(){
+  entriesDiv.innerHTML = "";
+  const entries = JSON.parse(localStorage.getItem("colorDiary") || "[]");
+  entries.forEach(e => {
+    const div = document.createElement("div");
+    div.className = "entry";
+    div.innerHTML = `<div class="color-dot" style="background:${e.color}"></div><div><strong>${e.date}</strong> ${e.note}</div>`;
+    entriesDiv.appendChild(div);
+  });
+}
+
+// 初回表示
+renderEntries();
+</script>
+</body>
+</html>
