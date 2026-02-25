@@ -4,14 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ふわふわ色日記</title>
-<script src="https://cdn.jsdelivr.net/npm/iro@5.5.3/dist/iro.min.js"></script>
 <style>
 body {
   font-family: sans-serif;
-  margin:0; padding:20px;
-  min-height:100vh;
+  margin: 0; padding: 20px;
+  min-height: 100vh;
   background: linear-gradient(270deg,#ff6b6b80,#ffd93d80,#6bcb7780,#4d96ff80,#a55eea80);
-  background-size:200% 200%;
+  background-size: 200% 200%;
   animation: gradientShift 120s ease infinite;
 }
 @keyframes gradientShift {
@@ -22,47 +21,38 @@ body {
   100%{background-position:0% 0%;}
 }
 h1,h2{text-align:center;color:#333;}
-#colorWheelContainer{width:250px;height:250px;margin:20px auto;}
-#note{width:100%;max-width:300px;height:50px;margin-bottom:10px;padding:5px;border-radius:5px;border:1px solid #ccc; display:block; margin-left:auto; margin-right:auto;}
-button{padding:8px 16px;font-size:16px;margin-bottom:20px;display:block;cursor:pointer; margin-left:auto; margin-right:auto;}
+#colorPicker{display:block;margin:10px auto;width:80px;height:50px;border:none;cursor:pointer;}
+#note{width:100%;max-width:300px;height:50px;margin:10px auto;padding:5px;border-radius:5px;border:1px solid #ccc; display:block;}
+button{padding:8px 16px;font-size:16px;margin:10px auto;display:block;cursor:pointer;}
 #entries{width:100%;max-width:400px;margin:0 auto;}
 .entry{display:flex;align-items:center;margin-bottom:5px;background:rgba(255,255,255,0.8);border-radius:5px;padding:5px;}
 .color-dot{width:20px;height:20px;border-radius:50%;margin-right:10px;}
 </style>
 </head>
 <body>
+
 <h1>🎨 ふわふわ色日記</h1>
 
-<!-- 色ホイール -->
-<div id="colorWheelContainer"></div>
+<label for="colorPicker">好きな色を選ぶ:</label>
+<input type="color" id="colorPicker" value="#ff6b6b">
 
-<!-- 一言入力 -->
 <textarea id="note" placeholder="今日の一言（任意）"></textarea>
-
-<!-- 保存ボタン -->
 <button id="saveBtn">保存</button>
 
 <h2>過去の日記</h2>
 <div id="entries"></div>
 
 <script>
-// iro.jsで色ホイール生成
-const colorWheel = new iro.ColorPicker("#colorWheelContainer", {
-  width: 250,
-  color: "#ff0000",
-  borderWidth: 1,
-  borderColor: "#fff"
-});
-
-// DOM取得
-const saveBtn = document.getElementById("saveBtn");
+const colorPicker = document.getElementById("colorPicker");
 const noteInput = document.getElementById("note");
+const saveBtn = document.getElementById("saveBtn");
 const entriesDiv = document.getElementById("entries");
 
 // 保存処理
 saveBtn.addEventListener("click", () => {
-  const color = colorWheel.color.hexString;
+  const color = colorPicker.value;
   const note = noteInput.value.trim();
+  if(note === "" && !color) return; // 何もなければ保存しない
   const date = new Date().toISOString().slice(0,10);
 
   const entry = { date, color, note };
